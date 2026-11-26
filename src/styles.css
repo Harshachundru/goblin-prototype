@@ -159,6 +159,8 @@ td.num .cell { margin-left: auto; }
 .detail > div { padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
 .detail dt { font-size: 0.78rem; color: var(--muted); }
 .detail dd { margin: 0.2rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.source-links { margin: 0.5rem 0 0; padding: 0; list-style: none; white-space: normal; font-size: 0.85rem; }
+.source-links li + li { margin-top: 0.25rem; }
 
 .toast-region { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); z-index: 10; }
 .toast { background: var(--text); color: var(--bg); padding: 0.6rem 1rem; border-radius: var(--radius); font-size: 0.9rem; }

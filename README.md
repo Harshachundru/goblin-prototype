@@ -20,6 +20,14 @@ Open http://localhost:5173.
 
 Both accounts currently have the same permissions.
 
+## Deploy to GitHub Pages
+
+Every push to `main` builds and publishes the app
+([.github/workflows/deploy.yml](.github/workflows/deploy.yml)). One-time setup: in the GitHub
+repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+
+The site is served at https://harshachundru.github.io/goblin-prototype/
+
 ## Add a database version
 
 Copy the file into `databases/`, named like `landcover_lca_database_0.4.0.db`. The number at

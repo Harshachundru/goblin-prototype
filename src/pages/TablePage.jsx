@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { useDatabases, versionLabel } from '../lib/databases.jsx';
 import { readTable } from '../lib/sqlite.js';
 import { downloadCsv } from '../lib/export.js';
+import { sourceLinks } from '../lib/sources.js';
 import Modal from '../components/Modal.jsx';
 import ShareDialog from '../components/ShareDialog.jsx';
 import { useToast } from '../components/Toast.jsx';
@@ -15,6 +16,20 @@ const display = (value) => {
   if (value instanceof Uint8Array) return `[binary ${value.length} bytes]`;
   return String(value);
 };
+
+function SourceLinks({ text }) {
+  const links = sourceLinks(text);
+  if (!links.length) return null;
+  return (
+    <ul className="source-links" aria-label="Original sources">
+      {links.map(({ label, url }) => (
+        <li key={url}>
+          <a href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function compare(a, b) {
   if (typeof a === 'number' && typeof b === 'number') return a - b;
@@ -253,7 +268,10 @@ function TableView({ version, table }) {
             {columns.map((name, i) => (
               <div key={name}>
                 <dt>{name}</dt>
-                <dd>{display(selected[i])}</dd>
+                <dd>
+                  {display(selected[i])}
+                  {name.toLowerCase() === 'source' && <SourceLinks text={selected[i]} />}
+                </dd>
               </div>
             ))}
           </dl>
