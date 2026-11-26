@@ -1,0 +1,34 @@
+# GOBLIN DB Explorer (prototype)
+
+A React app for browsing SQLite database versions: versions → tables → rows, with search,
+sort, sharing and CSV export (one table, or all tables as a zip). There is no backend; the database files are read in the
+browser with sql.js.
+
+## Run
+
+Needs Node 20.19 or newer.
+
+    npm install
+    npm run dev
+
+Open http://localhost:5173.
+
+| Username | Password  |
+|----------|-----------|
+| admin    | admin123  |
+| viewer   | viewer123 |
+
+Both accounts currently have the same permissions.
+
+## Add a database version
+
+Copy the file into `databases/`, named like `landcover_lca_database_0.4.0.db`. The number at
+the end becomes the version label. It appears in the app automatically (rebuild if you are
+serving a build). "Open database file" in the sidebar opens a file for the current tab only.
+
+## Limits
+
+- **The login is not security.** Accounts are checked in the browser, and anyone who can reach
+  a hosted copy can download the database files directly. Do not host sensitive data this way.
+- Share links work only for people who can reach the running app.
+- Each database is loaded fully into memory, which suits small files.

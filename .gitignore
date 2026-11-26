@@ -1,0 +1,7 @@
+node_modules/
+dist/
+public/
+.DS_Store
+.env*
+# The app only reads the copies in databases/
+/*.db

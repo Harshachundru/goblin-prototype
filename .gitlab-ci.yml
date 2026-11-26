@@ -1,0 +1,13 @@
+# Builds the app and publishes it with GitLab Pages on each push to the default branch.
+pages:
+  stage: deploy
+  image: node:22
+  script:
+    - npm ci
+    - npm run build
+    - mv dist public
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
