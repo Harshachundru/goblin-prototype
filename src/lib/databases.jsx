@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { openDatabase } from './sqlite.js';
 
-// Every .db / .sqlite file in /databases is picked up automatically.
-const bundled = import.meta.glob('/databases/*.{db,sqlite,sqlite3}', {
+// Every .db / .sqlite file in /databases and its folders is picked up automatically.
+const bundled = import.meta.glob('/databases/**/*.{db,sqlite,sqlite3}', {
   eager: true,
   query: '?url',
   import: 'default',
@@ -20,10 +20,39 @@ function describeFile(fileName) {
   };
 }
 
-// Families A to Z, newest version first within each family.
+// Databases A to Z with local files last, newest version first within each.
 const compareVersions = (a, b) =>
+  Boolean(a.local) - Boolean(b.local) ||
+  a.group.localeCompare(b.group) ||
   a.family.localeCompare(b.family) ||
   (b.version ?? '').localeCompare(a.version ?? '', undefined, { numeric: true });
+
+const LOCAL_GROUP = 'Opened from your computer';
+
+/** The folder under /databases names the database; loose files use their family name. */
+function groupOf(path) {
+  const folders = path.split('/').slice(2, -1);
+  return folders.join('/') || describeFile(path.split('/').pop()).family;
+}
+
+/** Splits an already sorted version list into [{ name, versions }]. */
+export function groupVersions(versions) {
+  const groups = new Map();
+  for (const v of versions) {
+    if (!groups.has(v.group)) groups.set(v.group, []);
+    groups.get(v.group).push(v);
+  }
+  return [...groups].map(([name, list]) => ({ name, versions: list }));
+}
+
+// Ids appear in URLs, so two files with the same name in different folders need different ones.
+function withUniqueIds(versions) {
+  const count = new Map();
+  for (const v of versions) count.set(v.id, (count.get(v.id) ?? 0) + 1);
+  return versions.map((v) =>
+    count.get(v.id) > 1 ? { ...v, id: `${v.group.replaceAll('/', '-')}-${v.id}` } : v,
+  );
+}
 
 async function load(fileName, bytes, extra) {
   const { db, tables } = await openDatabase(bytes);
@@ -52,16 +81,19 @@ export function DatabaseProvider({ children }) {
           try {
             const response = await fetch(url);
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            return await load(fileName, new Uint8Array(await response.arrayBuffer()));
+            const bytes = new Uint8Array(await response.arrayBuffer());
+            return await load(fileName, bytes, { group: groupOf(path) });
           } catch (error) {
-            throw new Error(`${fileName}: ${error.message}`);
+            throw new Error(`${path.slice(1)}: ${error.message}`);
           }
         }),
       );
       if (cancelled) return;
       setState({
         loading: false,
-        versions: results.filter((r) => r.status === 'fulfilled').map((r) => r.value).sort(compareVersions),
+        versions: withUniqueIds(
+          results.filter((r) => r.status === 'fulfilled').map((r) => r.value),
+        ).sort(compareVersions),
         errors: results.filter((r) => r.status === 'rejected').map((r) => r.reason.message),
       });
     })();
@@ -72,7 +104,10 @@ export function DatabaseProvider({ children }) {
 
   /** Opens a file chosen by the user. It stays in this browser tab only. */
   async function addFile(file) {
-    const added = await load(file.name, new Uint8Array(await file.arrayBuffer()), { local: true });
+    const added = await load(file.name, new Uint8Array(await file.arrayBuffer()), {
+      local: true,
+      group: LOCAL_GROUP,
+    });
     if (state.versions.some((v) => v.id === added.id)) {
       added.id = `${added.id}-local-${Date.now()}`;
     }

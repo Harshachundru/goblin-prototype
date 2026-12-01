@@ -134,7 +134,7 @@ function TableView({ version, table }) {
         <div>
           <h1>{table.name}</h1>
           <p className="muted">
-            {versionLabel(version)} · {allRows.length.toLocaleString()} rows · {columns.length} columns
+            {version.group} {versionLabel(version)} · {allRows.length.toLocaleString()} rows · {columns.length} columns
           </p>
         </div>
         <div className="row wrap">

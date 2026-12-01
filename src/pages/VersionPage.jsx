@@ -34,11 +34,11 @@ export default function VersionPage() {
     <>
       <div className="page-head">
         <div>
-          <h1>{versionLabel(version)}</h1>
+          <h1>{version.group} {versionLabel(version)}</h1>
           <p className="muted">{version.fileName} · {version.tables.length} tables</p>
         </div>
         <div className="row wrap">
-          <button className="btn" onClick={() => setSharing({ title: versionLabel(version), path: base })}>
+          <button className="btn" onClick={() => setSharing({ title: `${version.group} ${versionLabel(version)}`, path: base })}>
             Share version
           </button>
           <button className="btn primary" onClick={() => downloadAllCsv(version)}>Export all (.zip)</button>

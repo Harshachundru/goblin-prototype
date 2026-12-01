@@ -30,9 +30,11 @@ The site is served at https://harshachundru.github.io/goblin-prototype/
 
 ## Add a database version
 
-Copy the file into `databases/`, named like `landcover_lca_database_0.4.0.db`. The number at
-the end becomes the version label. It appears in the app automatically (rebuild if you are
-serving a build). "Open database file" in the sidebar opens a file for the current tab only.
+Copy the file into that database's folder under `databases/`, for example
+`databases/landcover_lca/landcover_lca_database_0.4.0.db`. The folder name groups the versions
+on the dashboard, and the number at the end of the file name becomes the version label. A new
+folder adds a new database. Files appear in the app automatically (rebuild if you are serving
+a build). "Open database file" in the sidebar opens a file for the current tab only.
 
 ## Limits
 
